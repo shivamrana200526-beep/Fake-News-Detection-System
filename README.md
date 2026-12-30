@@ -1,216 +1,146 @@
-# 🛡️ SatyaCheck — AI-Powered Fake News Detection System
-
 <div align="center">
 
+# 🛡️ SatyaCheck
+
+**AI-Powered Fake News & Disinformation Detection System**
+
+*"Satya" means Truth in Sanskrit.*
+
+[![CI](https://img.shields.io/github/actions/workflow/status/shivamrana200526-beep/Fake-News-Detection-System/ci.yml?branch=main&label=CI&logo=github)](https://github.com/shivamrana200526-beep/Fake-News-Detection-System/actions)
 [![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**"Satya" means Truth in Sanskrit.**
-
-SatyaCheck is a full-stack web application that detects whether a news article, claim, or social media post is **Real**, **Fake**, or **Misleading** — powered by a local Ollama AI model with automatic fallback to a free cloud AI (no API key required) and a built-in heuristic engine.
+[Features](#-features) • [Architecture](#-architecture) • [Quick Start](#-quick-start) • [API Reference](#-api-reference) • [Deployment](#-deployment)
 
 </div>
 
 ---
 
-## ✨ Features
-
-| Feature | Description |
-|---------|-------------|
-| 🔍 **AI Fact-Check** | Paste any text, URL, headline, or image — get a verdict with confidence score |
-| 💬 **AI Chat** | SSE-streaming forensic chat assistant for follow-up questions |
-| 📊 **Source Credibility** | Rate any news domain for media bias and reliability |
-| 📰 **Trending Misinformation** | Feed of currently circulating fake stories |
-| 🧠 **Media Literacy Quiz** | 10-question daily quiz to sharpen fact-checking skills |
-| 🔐 **Authentication** | Email/password register & login + Google Sign-In |
-| 📈 **Analysis History** | Persistent history of all past fact-checks |
-| 🤖 **3-Tier AI** | Local Ollama → free pollinations.ai → built-in heuristics (no API key ever needed) |
+SatyaCheck is a full-stack misinformation verification platform that evaluates whether a news article, claim, URL, or social media post is **Real**, **Fake**, or **Misleading**. It uses a **3-tier AI resilience pipeline**—local **Ollama** inference, automatic zero-key cloud fallback (**pollinations.ai**), and a deterministic offline heuristic engine—so verification always works, locally or in serverless production.
 
 ---
 
-## 🛠️ Tech Stack
+## ✨ Features
 
-### Backend (`artifacts/api-server/`)
-| Technology | Version | Purpose |
-|-----------|---------|---------|
-| **Node.js** | 20+ | Runtime — ES Modules (`"type": "module"`) |
-| **Express** | 5 | Web framework & REST API |
-| **CORS** | 2 | Cross-Origin Resource Sharing |
-| **node:crypto** | built-in | Password hashing (scrypt), token generation |
-| **node:fs** | built-in | File-based JSON storage fallback |
-| **openai** SDK | 7 | OpenAI-compatible client for Ollama local AI |
+| Capability | Description |
+| :--- | :--- |
+| 🔍 **AI Fact-Check** | Analyze raw text, headlines, URLs, or images to receive a verdict, confidence score, and manipulation index. |
+| 💬 **Forensic AI Chat** | Server-Sent Events (SSE) streaming assistant for interactive follow-up verification. |
+| 📊 **Source Credibility** | Domain-level media bias and reliability scoring. |
+| 📰 **Trending Misinformation** | Curated feed of currently circulating false and misleading claims. |
+| 🧠 **Media Literacy Quiz** | Daily 10-question interactive quiz to build disinformation-spotting skills. |
+| 🔐 **Authentication** | Email/password registration and login plus optional Google Sign-In via Firebase. |
+| 📈 **Analysis History** | Persistent history and aggregate verdict statistics (`Real`, `Fake`, `Misleading`). |
 
-### Frontend (`frontend-js/`)
-| Technology | Version | Purpose |
-|-----------|---------|---------|
-| **React** | 19.1.0 | UI framework |
-| **Vite** | 7 | Dev server & build tool |
-| **Tailwind CSS** | v4 | Utility-first styling |
-| **wouter** | 3 | Lightweight client-side router |
-| **@tanstack/react-query** | 5 | Server state & caching |
-| **framer-motion** | 12 | Page transition animations |
+---
 
-### Database (`lib/db/`)
-| Technology | Purpose |
-|-----------|---------|
-| **PostgreSQL** | Relational database (optional — app falls back to JSON files if not configured) |
-| **Drizzle ORM** | Type-safe query builder and schema manager |
+## 🏛️ Architecture
 
-### AI Layer
-| Tier | Provider | Notes |
-|------|----------|-------|
-| Tier 1 | **Ollama** (local) | `llama3.2:1b` — runs on your machine, 4s timeout |
-| Tier 2 | **pollinations.ai** (free cloud) | Zero API key required, works on Vercel |
-| Tier 3 | **Built-in heuristics** | Verified fact patterns, pure JS, offline |
+```mermaid
+flowchart LR
+    UI["React 19 + Vite\n(frontend-js)"] -->|"REST / SSE"| API["Express 5 API\n(artifacts/api-server)"]
+    API -->|"Tier 1 (Local)"| Ollama["Ollama\n(llama3.2:1b)"]
+    API -->|"Tier 2 (Cloud Fallback)"| Cloud["pollinations.ai\n(Zero-Key Cloud)"]
+    API -->|"Tier 3 (Offline)"| Heuristics["Built-in Heuristics"]
+    API -->|"Optional"| DB["PostgreSQL / Drizzle\n(or JSON storage)"]
+```
+
+### 3-Tier AI Verification Pipeline
+
+| Tier | Provider | Behavior |
+| :--- | :--- | :--- |
+| **Tier 1** | **Ollama** (local) | Runs `llama3.2:1b` locally with a 4-second timeout for private, zero-cost inference. |
+| **Tier 2** | **pollinations.ai** (cloud) | Automatic zero-API-key cloud fallback (ideal for Vercel serverless deployments). |
+| **Tier 3** | **Built-in Heuristics** | Pure JavaScript offline fallback using verified fact patterns. |
 
 ---
 
 ## 📁 Project Structure
 
-```
+```text
 Fake-News-Detection-System/
+├── .github/workflows/ci.yml     # GitHub Actions CI (test & build)
+├── api/index.js                 # Vercel serverless entry point
 ├── artifacts/
-│   └── api-server/              # Express REST API
-│       ├── package.json
+│   └── api-server/              # Express 5 REST + SSE backend
+│       ├── build.mjs            # esbuild production bundler
 │       └── src/
-│           ├── index.js         # Server entry point
 │           ├── app.js           # Express app, CORS, static serving
-│           ├── lib/
-│           │   ├── ai-service.js  # 3-tier AI engine
-│           │   ├── scraper.js     # URL article scraper
-│           │   └── logger.js      # Application logger
-│           └── routes/
-│               ├── index.js       # Route registry
-│               ├── auth.js        # /api/auth/* — register, login, google
-│               ├── users.js       # /api/users
-│               ├── health.js      # /api/healthz
-│               ├── analyze.js     # /api/analyze — AI fact-check
-│               ├── chat.js        # /api/chat — SSE streaming chat
-│               ├── credibility.js # /api/credibility
-│               ├── trending.js    # /api/trending
-│               └── quiz.js        # /api/quiz
-├── api/
-│   └── index.js                 # Vercel serverless adapter
-├── frontend-js/                 # React 19 + Vite frontend
-│   ├── src/
-│   │   ├── App.jsx              # Router, ProtectedRoute, AnimatePresence
-│   │   ├── main.jsx             # React DOM entry point
-│   │   ├── pages/               # Home, Detect, Chat, Dashboard, History,
-│   │   │                        # Credibility, Trending, Quiz, Forward,
-│   │   │                        # Education, About, Login, not-found
-│   │   ├── components/
-│   │   │   ├── layout/          # Navbar, Footer, PageWrapper
-│   │   │   └── ui/              # 40+ shadcn/Radix UI components
-│   │   ├── contexts/
-│   │   │   └── AuthContext.jsx  # Auth state, Firebase + backend session
-│   │   ├── hooks/               # use-analysis, use-auth, use-voice-input,
-│   │   │                        # use-theme, use-toast, use-mobile
-│   │   └── lib/
-│   │       ├── utils.js         # Tailwind class merge utility
-│   │       └── firebase.js      # Firebase SDK init (Google auth)
-│   ├── vite.config.js
-│   └── vercel.json              # SPA rewrite rules
-├── lib/
-│   └── db/                      # Drizzle ORM database layer
-│       └── src/
-│           ├── schema/
-│           │   ├── analyses.js  # analyses + analysisResults tables
-│           │   ├── conversations.js
-│           │   ├── messages.js
-│           │   └── index.js
-│           └── index.js         # pg Pool + Drizzle client, null-safe
-├── vercel.json                  # Root Vercel build config
+│           ├── index.js         # Server entry point
+│           ├── lib/             # 3-tier AI service, URL scraper, logger
+│           └── routes/          # auth, users, health, analyze, chat, credibility, trending, quiz
+├── frontend-js/                 # React 19 + Vite + Tailwind CSS v4 frontend
+│   └── src/
+│       ├── __tests__/           # Vitest unit tests
+│       ├── components/          # Layout and Radix/shadcn UI primitives
+│       ├── contexts/            # AuthContext (Firebase + session state)
+│       ├── hooks/               # Custom React hooks
+│       ├── lib/                 # Utilities and Firebase init
+│       └── pages/               # Home, Detect, Chat, Dashboard, History, Credibility, Trending, Quiz
+├── lib/db/                      # Drizzle ORM schema & PostgreSQL client
 ├── .env.example                 # Environment variable template
-├── .gitignore
-└── README.md
+├── pnpm-workspace.yaml          # pnpm workspace definition
+├── setup-and-run.ps1            # One-command Windows launcher
+└── vercel.json                  # Vercel deployment & rewrite config
 ```
 
 ---
 
-## 🚀 How to Run the Project
+## 🚀 Quick Start
 
 ### Prerequisites
 
-| Requirement | Version | Install Link | Required? |
-|-------------|---------|--------------|-----------|
-| **Node.js** | 20+ | [nodejs.org](https://nodejs.org/) | **Yes** |
-| **pnpm** or **npm** | 8+ | Built into Node / `npm install -g pnpm` | **Yes** |
-| **Ollama** | Latest | [ollama.com/download](https://ollama.com/download) | *Optional* (app falls back to free cloud AI + offline heuristics automatically) |
+| Requirement | Version | Notes |
+| :--- | :--- | :--- |
+| **Node.js** | `20+` | Required ([nodejs.org](https://nodejs.org/)) |
+| **pnpm** | `8+` | Required for root workspace (`npm install -g pnpm`) |
+| **Ollama** | Latest | *Optional* — local AI ([ollama.com](https://ollama.com/download)); falls back automatically if absent |
 
----
-
-### Option A: ⚡ One-Command Automatic Run (Windows)
-
-We provide an automated launcher script that checks Node.js, starts Ollama (if available), generates `.env`, installs all dependencies, and boots both frontend and backend concurrently:
+### Option A: One-Command Launcher (Windows)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File setup-and-run.ps1
 ```
 
-Once launched, open **[http://localhost:5173](http://localhost:5173)** in your browser.
+### Option B: Manual Setup
 
----
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/shivamrana200526-beep/Fake-News-Detection-System.git
+   cd Fake-News-Detection-System
+   ```
 
-### Option B: 🛠️ Step-by-Step Manual Run (Windows / macOS / Linux)
+2. **Configure environment variables**
+   ```bash
+   cp .env.example .env
+   ```
 
-#### Step 1: Clone the Repository
+3. **Install dependencies**
+   ```bash
+   pnpm install
+   npm --prefix frontend-js install
+   ```
+
+4. **Pull the local AI model *(optional)***
+   ```bash
+   ollama pull llama3.2:1b
+   ```
+
+5. **Run in development**
+   ```bash
+   npm run dev
+   ```
+   - Frontend: `http://localhost:5173`
+   - Backend API: `http://localhost:3000` (health check: `GET /api/healthz`)
+
+### Testing & Building
+
 ```bash
-git clone https://github.com/shivamrana200526-beep/Fake-News-Detection-System.git
-cd Fake-News-Detection-System
+npm test       # Run Vitest unit tests (frontend-js)
+npm run build  # Build backend bundle (esbuild) and frontend bundle (Vite)
 ```
-
-#### Step 2: Configure Environment
-Copy `.env.example` to `.env` (the pre-filled defaults work out-of-the-box):
-```bash
-# On Windows PowerShell:
-Copy-Item .env.example .env
-
-# On Linux/macOS or Git Bash:
-cp .env.example .env
-```
-
-#### Step 3: Install Dependencies
-```bash
-# Install root workspace packages (Backend, ORM)
-pnpm install
-# Or if you don't have pnpm: npm install
-
-# Install frontend packages
-cd frontend-js
-npm install
-cd ..
-```
-
-#### Step 4: Download AI Model *(Optional)*
-If you want fully local, private AI processing via Ollama:
-```bash
-ollama pull llama3.2:1b
-```
-If you skip this step, SatyaCheck automatically routes to its free zero-config cloud AI, then to built-in heuristics.
-
-#### Step 5: Start the Servers
-
-**Terminal 1 — Backend API:**
-```bash
-npm run dev:backend
-```
-Backend runs on **http://localhost:3000** (health check: `http://localhost:3000/api/healthz`)
-
-**Terminal 2 — Frontend:**
-```bash
-npm run dev:frontend
-```
-Frontend runs on **http://localhost:5173**
-
-**Or start both at once:**
-```bash
-npm run dev
-```
-
-#### Step 6: Open the Application
-Navigate to **[http://localhost:5173](http://localhost:5173)** in any browser.
 
 ---
 
@@ -218,28 +148,29 @@ Navigate to **[http://localhost:5173](http://localhost:5173)** in any browser.
 
 ### Authentication
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| `POST` | `/api/auth/register` | Register with email & password | No |
-| `POST` | `/api/auth/login` | Sign in with email & password | No |
-| `POST` | `/api/auth/google` | Sign in / register via Google | No |
-| `GET` | `/api/auth/me` | Get current session user | Yes (Bearer token) |
-| `POST` | `/api/auth/forgot-password` | Request password reset | No |
+| Method | Endpoint | Description | Auth |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Register with email & password | Public |
+| `POST` | `/api/auth/login` | Sign in with email & password | Public |
+| `POST` | `/api/auth/google` | Sign in / register via Google | Public |
+| `GET` | `/api/auth/me` | Retrieve current session user | Bearer Token |
+| `POST` | `/api/auth/forgot-password` | Request password reset | Public |
 
-### Core Features
+### Verification & Features
 
 | Method | Endpoint | Description |
-|--------|----------|-------------|
+| :--- | :--- | :--- |
 | `GET` | `/api/healthz` | Server health check |
-| `POST` | `/api/analyze` | Run AI fact-check (`{content, type}`) |
-| `GET` | `/api/history` | Past analysis results |
-| `GET` | `/api/stats` | Analysis statistics (total / real / fake / misleading) |
-| `POST` | `/api/chat` | Streaming AI chat — Server-Sent Events |
-| `POST` | `/api/credibility` | Source credibility rating (`{source}`) |
+| `POST` | `/api/analyze` | Run AI fact-check (`{ content, type }`) |
+| `GET` | `/api/history` | Retrieve past analysis results |
+| `GET` | `/api/stats` | Aggregate verdict statistics |
+| `POST` | `/api/chat` | Streaming forensic AI chat (SSE) |
+| `POST` | `/api/credibility` | Source domain credibility rating (`{ source }`) |
 | `GET` | `/api/trending` | Trending misinformation stories |
 | `GET` | `/api/quiz` | Daily media literacy quiz |
 
-### Example: Fact-Check a Claim
+<details>
+<summary>Example: Fact-Check Request & Response</summary>
 
 ```bash
 curl -X POST http://localhost:3000/api/analyze \
@@ -247,7 +178,6 @@ curl -X POST http://localhost:3000/api/analyze \
   -d '{"content": "Drinking bleach cures COVID-19", "type": "text"}'
 ```
 
-**Response:**
 ```json
 {
   "prediction": "Fake",
@@ -258,74 +188,42 @@ curl -X POST http://localhost:3000/api/analyze \
 }
 ```
 
+</details>
+
 ---
 
 ## ⚙️ Environment Variables
 
-Create a `.env` file in the project root (copy from `.env.example`).
-
 | Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `PORT` | No | `3000` | Backend server port |
+| :--- | :--- | :--- | :--- |
+| `PORT` | No | `3000` | Backend HTTP port |
 | `NODE_ENV` | No | `development` | `development` or `production` |
-| `OLLAMA_BASE_URL` | No | `http://127.0.0.1:11434/v1` | Ollama API base URL |
-| `OLLAMA_MODEL` | No | `llama3.2:1b` | Local AI model name |
-| `DATABASE_URL` | No | — | PostgreSQL connection string. If omitted, app uses `analyses-storage.json` automatically |
+| `OLLAMA_BASE_URL` | No | `http://127.0.0.1:11434/v1` | Ollama OpenAI-compatible base URL |
+| `OLLAMA_MODEL` | No | `llama3.2:1b` | Local Ollama model identifier |
+| `DATABASE_URL` | No | — | PostgreSQL URL (falls back to JSON storage if omitted) |
 
 ---
 
 ## 🔒 Security
 
-- Passwords hashed with **`crypto.scryptSync`** + unique random salt — never stored in plaintext
-- Session tokens generated with **`crypto.randomBytes(32)`** — cryptographically secure
-- **`crypto.timingSafeEqual`** used for password comparison — prevents timing attacks
-- `passwordHash` and `token` fields are **stripped from all API responses** via `sanitizeUser()`
-- `GET /api/users` requires a valid Bearer session token — not publicly accessible
-- `.env`, `users-storage.json`, `analyses-storage.json` are excluded from Git via `.gitignore`
-- Forgot-password endpoint always returns success to prevent email enumeration
-
----
-
-## 🐛 Troubleshooting
-
-| Problem | Cause | Fix |
-|---------|-------|-----|
-| `Error: .env file not found` | Missing `.env` | Run `cp .env.example .env` |
-| `Cannot find module '@workspace/db'` | pnpm deps not installed | Run `pnpm install` from root |
-| `ECONNREFUSED 11434` | Ollama not running | Run `ollama serve` — or ignore, app falls back automatically |
-| `Port 3000 already in use` | Port conflict | Set `PORT=3001` in `.env` |
-| `pnpm: command not found` | pnpm not installed | `npm install -g pnpm` |
-| Frontend CORS errors | Backend not running | Start backend first on port 3000 |
+- Passwords hashed using `crypto.scryptSync` with a unique per-user random salt.
+- Constant-time password verification via `crypto.timingSafeEqual`.
+- Cryptographically secure session tokens (`crypto.randomBytes(32)`).
+- Sensitive fields (`passwordHash`, `token`) stripped from all API responses via `sanitizeUser()`.
+- Protected user endpoints require a valid Bearer token; forgot-password responses prevent email enumeration.
 
 ---
 
 ## 🌐 Deployment
 
-### Vercel (Recommended)
+### Vercel
 
-1. Push this repo to GitHub
-2. Go to [vercel.com](https://vercel.com) → **Add New Project** → select this repo
-3. Vercel auto-detects `vercel.json` at the root — no manual build config needed
-4. Add environment variables in the Vercel dashboard if you want a PostgreSQL database
-
-The `vercel.json` at the root handles:
-- Building the frontend (`frontend-js/`)
-- Routing all `/api/*` requests to `api/index.js` serverless function
-- Redirecting all other routes to `index.html` (SPA routing)
-
-> **Note:** On Vercel, Ollama cannot run locally. The app automatically uses the free `pollinations.ai` cloud AI fallback — no configuration needed.
-
-### Self-Hosted (Render / Railway / VPS)
-
-```bash
-NODE_ENV=production
-PORT=3000
-OLLAMA_BASE_URL=<your-ollama-server-url>
-DATABASE_URL=<your-postgresql-connection-string>
-```
+1. Import this repository at [vercel.com](https://vercel.com).
+2. Vercel automatically reads `vercel.json` to build `frontend-js/`, route `/api/*` to `api/index.js`, and serve the SPA.
+3. Add `DATABASE_URL` in project settings if using external PostgreSQL; AI verification automatically uses the cloud fallback.
 
 ---
 
 ## 📄 License
 
-MIT License — see [LICENSE](LICENSE).
+Licensed under the [MIT License](LICENSE).
